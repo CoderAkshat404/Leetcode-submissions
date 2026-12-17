@@ -29,6 +29,6 @@ public:
             }
         }
 
-        return min(ans, n);
+        return ans;
     }
 };
