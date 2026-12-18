@@ -1,67 +1,57 @@
 class Solution {
 public:
-    
-    int solve(vector<int>& nums){
-        set<int> s;
-        vector<int>temp=nums;
-        int l=0;
-        int r=l+1;
-        int k=1;
-        int n=nums.size();
+    int longestArithmetic(vector<int>& nums) {
         int ans=0;
-        while(l+1<n){
-            if(s.find(l+1)!=s.end() && r==l+1){
-                
-                k=1;
-                temp[l+1]=nums[l+1];
-                s.erase(l+1);
-       
+        int n=nums.size();
+        vector<pair<int,int>> pre(n);
+        vector<pair<int,int>> suff(n);
+        pre[0]={1,1e9};
+        for(int i=1;i<nums.size();i++){
+            if((nums[i]-nums[i-1]==pre[i-1].second) || (pre[i-1].second==1e9)){
+                pre[i]={pre[i-1].first+1,nums[i]-nums[i-1]};
             }
-            if(s.find(l)!=s.end() && r==l+1){
-                
-                k=1;
-                temp[l]=nums[l];
-                 s.erase(l);
+            else{
+                pre[i]={2,nums[i]-nums[i-1]};
             }
-            
-            int d=temp[l+1]-temp[l];
-            while(r+1<n && ((temp[r+1]-temp[r]==d) ||(k>0))){
-                r++;
-                if(temp[r]-temp[r-1]!=d){
-                    temp[r]=temp[r-1]+d;
-                    s.insert(r);
-                    
-                    k=0;
-                    
+        }
+        suff[n-1]={1,1e9};
+        for(int i=n-2;i>=0;i--){
+            if((nums[i+1]-nums[i]==suff[i+1].second) || (suff[i+1].second==1e9)){
+                suff[i]={suff[i+1].first+1,nums[i+1]-nums[i]};
+            }
+            else{
+               suff[i]={2,nums[i+1]-nums[i]};
+            }
+        }
+        for(int i=0;i<n;i++){
+            if(i==0){
+                ans=max(ans,(suff[i+1].first)+1);
+            }
+            else if(i==n-1){
+                ans=max(ans,(pre[i-1].first)+1);
+            }
+            else{
+                ans=max(ans,(suff[i+1].first)+1);
+                ans=max(ans,(pre[i-1].first)+1);
+                if(pre[i-1].second==suff[i+1].second && (nums[i+1]-nums[i-1]==2*suff[i+1].second)){
+                    ans=max(ans,suff[i+1].first+pre[i-1].first+1);
+                }
+                else if(pre[i-1].second==1e9 && (nums[i+1]-nums[i-1]==2*suff[i+1].second) ){
+                    ans=max(ans,suff[i+1].first+pre[i-1].first+1);
+                }
+                else if(suff[i+1].second==1e9 && (nums[i+1]-nums[i-1]==2*pre[i-1].second)){
+                     ans=max(ans,suff[i+1].first+pre[i-1].first+1);
+                }
+                else if((nums[i+1]-nums[i-1]==2*suff[i+1].second) ){
+                    ans=max(ans,suff[i+1].first+pre[i-1].first);
+                }
+                else if((nums[i+1]-nums[i-1]==2*pre[i-1].second)){
+                     ans=max(ans,suff[i+1].first+pre[i-1].first);
                 }
             }
-        
-            ans=max(ans,r-l+1);
-            if(s.find(l)!=s.end()){
-                temp[l]=nums[l];
-                k=1;
-                s.erase(l);
-            }
-            l++;
         }
         return ans;
-        
-        
-        
-        
-    }
-    int longestArithmetic(vector<int>& nums) {
-        if(nums.size()<=2){
-            return nums.size();
-        }
-        int x=solve(nums);
-        cout<<endl;
-        cout<<endl;
-        reverse(nums.begin(),nums.end());
-        
-        
-        int y=solve(nums);
-        return max(x,y);
+
         
     }
 };
